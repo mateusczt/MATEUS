@@ -1,0 +1,888 @@
+:root {
+  --black: #050505;
+  --near-black: #0d0d0d;
+  --charcoal: #181818;
+  --gray: #777;
+  --silver: #cfcfcf;
+  --white: #f5f2ea;
+  --paper: #e9e4d8;
+  --border: rgba(245, 242, 234, 0.72);
+  --shadow: rgba(0, 0, 0, 0.8);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  color: var(--white);
+  background:
+    radial-gradient(circle at 50% 8%, rgba(255, 255, 255, 0.12), transparent 32rem),
+    linear-gradient(135deg, #000 0%, #111 46%, #030303 100%);
+  font-family: "Josefin Sans", Arial, sans-serif;
+  letter-spacing: 0;
+  overflow-x: hidden;
+}
+
+body.loaded .title-card,
+body.loaded .about-section {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Texturas e tremulacao de pelicula */
+.film-noise,
+.projector-flicker {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.film-noise {
+  opacity: 0.18;
+  background-image:
+    repeating-radial-gradient(circle at 18% 22%, rgba(255, 255, 255, 0.9) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 7px);
+  mix-blend-mode: screen;
+  animation: grain 0.8s steps(3) infinite;
+}
+
+.projector-flicker {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.06), transparent);
+  opacity: 0;
+  animation: flicker 5.4s infinite;
+}
+
+/* Header */
+.hero {
+  position: relative;
+  display: grid;
+  min-height: 100vh;
+  padding: 2rem;
+  place-items: center;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.hero::before,
+.hero::after {
+  position: absolute;
+  content: "";
+  inset: 1.2rem;
+  border: 2px solid var(--border);
+  pointer-events: none;
+}
+
+.hero::after {
+  inset: 2rem;
+  border-style: double;
+  opacity: 0.55;
+}
+
+.silent-nav {
+  position: absolute;
+  top: 2rem;
+  right: clamp(1.5rem, 4vw, 4rem);
+  z-index: 3;
+  display: flex;
+  gap: 0.7rem;
+  text-transform: uppercase;
+}
+
+.silent-nav a {
+  color: var(--paper);
+  border: 1px solid rgba(245, 242, 234, 0.45);
+  padding: 0.7rem 0.9rem;
+  text-decoration: none;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: rgba(0, 0, 0, 0.28);
+  transition: transform 220ms ease, background 220ms ease, color 220ms ease;
+}
+
+.silent-nav a:hover {
+  color: var(--black);
+  background: var(--paper);
+  transform: translateY(-2px);
+}
+
+.title-card {
+  width: min(920px, 88vw);
+  padding: clamp(2.3rem, 7vw, 5.5rem) clamp(1.5rem, 5vw, 4.8rem);
+  text-align: center;
+  background:
+    linear-gradient(90deg, transparent 0 5%, rgba(255, 255, 255, 0.09) 5% 6%, transparent 6% 94%, rgba(255, 255, 255, 0.09) 94% 95%, transparent 95%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(0, 0, 0, 0.44));
+  border: 2px solid var(--border);
+  box-shadow: 0 2rem 5rem var(--shadow), inset 0 0 0 0.6rem rgba(0, 0, 0, 0.56);
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 1200ms ease, transform 1200ms ease;
+}
+
+.timeline-note,
+.section-kicker {
+  margin: 0;
+  color: var(--silver);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: clamp(0.8rem, 1.8vw, 1rem);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.title-card h1 {
+  margin: 0.55rem 0 0.4rem;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: clamp(3.1rem, 11vw, 9rem);
+  font-weight: 900;
+  line-height: 0.9;
+  text-transform: uppercase;
+  text-shadow: 0 0.08em 0 #000, 0 0 1.2rem rgba(255, 255, 255, 0.26);
+}
+
+.hero-subtitle {
+  max-width: 680px;
+  margin: 1.2rem auto 0;
+  color: var(--paper);
+  font-size: clamp(1rem, 2.4vw, 1.35rem);
+  line-height: 1.65;
+}
+
+.title-divider {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: min(430px, 75%);
+  margin: 2rem auto;
+}
+
+.title-divider span {
+  height: 1px;
+  flex: 1;
+  background: var(--border);
+}
+
+.title-divider i {
+  width: 0.85rem;
+  height: 0.85rem;
+  border: 2px solid var(--paper);
+  transform: rotate(45deg);
+}
+
+/* Tiras de filme */
+.film-strip {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  grid-auto-flow: column;
+  gap: 1.2rem;
+  padding: 0.75rem;
+  border-top: 1px solid var(--paper);
+  border-bottom: 1px solid var(--paper);
+  background: rgba(0, 0, 0, 0.72);
+  box-shadow: 0 0.8rem 2.2rem rgba(0, 0, 0, 0.45);
+}
+
+.film-strip span {
+  width: clamp(2.8rem, 8vw, 6rem);
+  height: clamp(1.8rem, 4vw, 3rem);
+  border: 1px solid rgba(245, 242, 234, 0.7);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.18), transparent);
+}
+
+.film-strip::before,
+.film-strip::after {
+  position: absolute;
+  content: "";
+  left: 0;
+  width: 100%;
+  height: 0.35rem;
+  background: repeating-linear-gradient(90deg, var(--paper) 0 0.5rem, transparent 0.5rem 1rem);
+}
+
+.film-strip::before {
+  top: 0.12rem;
+}
+
+.film-strip::after {
+  bottom: 0.12rem;
+}
+
+.film-strip-top {
+  top: 7.5rem;
+  left: -5rem;
+  animation: driftHorizontal 16s linear infinite;
+}
+
+.film-strip-diagonal {
+  right: -12rem;
+  bottom: 12%;
+  transform: rotate(-16deg);
+  animation: driftDiagonal 18s linear infinite;
+}
+
+/* Sobre Mim */
+.about-section {
+  position: relative;
+  padding: clamp(4rem, 8vw, 7rem) clamp(1.2rem, 4vw, 4rem);
+  background:
+    linear-gradient(180deg, #030303, #111 45%, #050505),
+    radial-gradient(circle at 20% 10%, rgba(255, 255, 255, 0.12), transparent 26rem);
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 1200ms ease 240ms, transform 1200ms ease 240ms;
+}
+
+.about-section::before {
+  position: absolute;
+  content: "";
+  inset: 1rem;
+  border: 1px solid rgba(245, 242, 234, 0.24);
+  pointer-events: none;
+}
+
+.section-kicker {
+  max-width: 1120px;
+  margin: 0 auto 1.3rem;
+  text-align: center;
+}
+
+.about-grid {
+  display: grid;
+  grid-template-columns: minmax(240px, 0.75fr) minmax(0, 1.25fr);
+  gap: clamp(1.5rem, 4vw, 3rem);
+  max-width: 1120px;
+  margin: 0 auto;
+  align-items: stretch;
+}
+
+.portrait-frame,
+.about-card {
+  position: relative;
+  margin: 0;
+  border: 2px solid var(--border);
+  background: rgba(0, 0, 0, 0.48);
+  box-shadow: 0 1.5rem 3rem rgba(0, 0, 0, 0.45);
+  transition: transform 260ms ease, border-color 260ms ease, box-shadow 260ms ease;
+}
+
+.portrait-frame:hover,
+.about-card:hover {
+  border-color: var(--white);
+  box-shadow: 0 1.8rem 3.6rem rgba(0, 0, 0, 0.65);
+  transform: translateY(-4px);
+}
+
+.portrait-frame {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  padding: 1rem;
+}
+
+.portrait-frame::before,
+.about-card::before {
+  position: absolute;
+  content: "";
+  inset: 0.45rem;
+  border: 1px dashed rgba(245, 242, 234, 0.5);
+  pointer-events: none;
+}
+
+.portrait-placeholder {
+  min-height: 430px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.16), transparent 40%),
+    radial-gradient(circle at 50% 32%, rgba(245, 242, 234, 0.72) 0 4rem, transparent 4.1rem),
+    radial-gradient(ellipse at 50% 70%, rgba(245, 242, 234, 0.6) 0 7rem, transparent 7.1rem),
+    linear-gradient(180deg, #3a3a3a, #0c0c0c);
+  filter: grayscale(1) contrast(1.18);
+}
+
+.portrait-placeholder span {
+  padding: 0.65rem 1rem;
+  color: var(--black);
+  background: rgba(245, 242, 234, 0.8);
+  font-family: "Cinzel", Georgia, serif;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.portrait-frame figcaption {
+  margin: 1rem 0 0;
+  color: var(--silver);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.78rem;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.about-card {
+  padding: clamp(1.6rem, 4vw, 3rem);
+}
+
+.credit-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid rgba(245, 242, 234, 0.4);
+  color: var(--silver);
+  font-family: "Cinzel", Georgia, serif;
+  text-transform: uppercase;
+}
+
+.credit-line strong {
+  color: var(--white);
+}
+
+.about-card h2 {
+  margin: 1.4rem 0 1rem;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: clamp(2rem, 5vw, 4rem);
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.about-card p {
+  max-width: 70ch;
+  margin: 0 0 1rem;
+  color: var(--paper);
+  font-size: 1.05rem;
+  line-height: 1.75;
+}
+
+.credit-list {
+  display: grid;
+  gap: 0.8rem;
+  padding: 1.2rem 0 0;
+  margin: 1.2rem 0 0;
+  border-top: 1px solid rgba(245, 242, 234, 0.35);
+  list-style: none;
+}
+
+.credit-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 0;
+  border-bottom: 1px dotted rgba(245, 242, 234, 0.28);
+}
+
+.credit-list span {
+  color: var(--gray);
+  font-family: "Cinzel", Georgia, serif;
+  text-transform: uppercase;
+}
+
+.credit-list strong {
+  color: var(--white);
+  text-align: right;
+}
+
+/* Animacoes */
+@keyframes grain {
+  0%, 100% { transform: translate(0, 0); }
+  33% { transform: translate(-1.5%, 1%); }
+  66% { transform: translate(1%, -1.5%); }
+}
+
+@keyframes flicker {
+  0%, 100% { opacity: 0; }
+  8% { opacity: 0.16; }
+  9% { opacity: 0.03; }
+  10% { opacity: 0.12; }
+  50% { opacity: 0; }
+  78% { opacity: 0.08; }
+  79% { opacity: 0.02; }
+}
+
+@keyframes driftHorizontal {
+  from { transform: translateX(-2rem); }
+  to { transform: translateX(2rem); }
+}
+
+@keyframes driftDiagonal {
+  from { transform: rotate(-16deg) translateX(0); }
+  to { transform: rotate(-16deg) translateX(-3rem); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Responsividade */
+@media (max-width: 820px) {
+  .hero {
+    min-height: 92vh;
+    padding: 5.5rem 1rem 2rem;
+  }
+
+  .silent-nav {
+    top: 1.2rem;
+    right: 50%;
+    transform: translateX(50%);
+  }
+
+  .title-card {
+    width: min(100%, 620px);
+  }
+
+  .film-strip-diagonal {
+    display: none;
+  }
+
+  .about-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .portrait-placeholder {
+    min-height: 340px;
+  }
+}
+
+@media (max-width: 520px) {
+  .hero::before {
+    inset: 0.55rem;
+  }
+
+  .hero::after {
+    inset: 1rem;
+  }
+
+  .silent-nav a {
+    padding: 0.65rem 0.7rem;
+    font-size: 0.68rem;
+  }
+
+  .title-card {
+    padding: 2rem 1rem;
+  }
+
+  .credit-line,
+  .credit-list li {
+    display: grid;
+  }
+
+  .credit-list strong {
+    text-align: left;
+ 
+ }.miami80-era {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  color: #fff;
+  background:
+    radial-gradient(circle at 78% 16%, rgba(174, 0, 0, .34), transparent 22rem),
+    radial-gradient(circle at 18% 68%, rgba(212, 175, 55, .14), transparent 20rem),
+    linear-gradient(180deg, #f4f4f4 0%, #171717 13%, #070707 34%, #020202 100%);
+}
+
+.miami80-era::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  opacity: .28;
+  background-image:
+    linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(212,175,55,.035) 1px, transparent 1px);
+  background-size: 74px 74px;
+}
+
+.miami80-era::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: .18;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 3px, rgba(255,255,255,.18) 4px),
+    radial-gradient(circle, rgba(255,255,255,.08) 1px, transparent 1px);
+  background-size: 100% 6px, 5px 5px;
+  mix-blend-mode: screen;
+}
+
+.miami80-transition {
+  position: relative;
+  min-height: 280px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.98), rgba(0,0,0,.84) 48%, rgba(92,0,0,.68) 100%);
+}
+
+.miami80-film-band {
+  position: absolute;
+  inset: 22px 0 auto;
+  height: 48px;
+  opacity: .85;
+  background:
+    repeating-linear-gradient(90deg, #030303 0 34px, #f2f2f2 34px 48px, #030303 48px 82px);
+  box-shadow: 0 0 28px rgba(255,255,255,.34);
+}
+
+.miami80-projector-flash {
+  position: absolute;
+  inset: -18% -10%;
+  background:
+    radial-gradient(circle at 50% 38%, rgba(255,255,255,.96), rgba(255,255,255,.28) 22%, transparent 46%);
+  animation: miami80Flash 5.8s infinite;
+}
+
+.miami80-transition-title {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  flex-wrap: wrap;
+  padding: 0 24px;
+  text-align: center;
+  font-family: "Cinzel", serif;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+}
+
+.miami80-transition-title span {
+  color: #111;
+  text-shadow: 0 1px 0 #fff;
+}
+
+.miami80-transition-title strong {
+  color: #fff;
+  text-shadow: 0 0 18px rgba(220, 0, 0, .9), 0 0 32px rgba(212, 175, 55, .48);
+}
+
+.miami80-transition-title i {
+  width: min(160px, 28vw);
+  height: 2px;
+  background: linear-gradient(90deg, #111, #c40000, #d4af37);
+  box-shadow: 0 0 22px rgba(196,0,0,.8);
+}
+
+.miami80-inner {
+  position: relative;
+  width: min(1180px, calc(100% - 36px));
+  margin: 0 auto;
+  padding: 96px 0 112px;
+}
+
+.miami80-atmosphere {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.miami80-light {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(28px);
+  opacity: .7;
+}
+
+.miami80-light-red {
+  width: 310px;
+  height: 310px;
+  top: 370px;
+  right: 7%;
+  background: rgba(196, 0, 0, .56);
+}
+
+.miami80-light-gold {
+  width: 220px;
+  height: 220px;
+  bottom: 16%;
+  left: 8%;
+  background: rgba(212, 175, 55, .22);
+}
+
+.miami80-vhs-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 42%;
+  height: 1px;
+  background: rgba(255,255,255,.55);
+  box-shadow: 0 0 18px rgba(255,255,255,.45);
+  animation: miami80Vhs 7s linear infinite;
+}
+
+.miami80-header {
+  max-width: 860px;
+  margin: 0 auto 46px;
+  text-align: center;
+}
+
+.miami80-kicker,
+.miami80-section-heading span {
+  margin: 0 0 14px;
+  color: #d4af37;
+  font-family: "Cinzel", serif;
+  font-size: .78rem;
+  letter-spacing: 6px;
+  text-transform: uppercase;
+}
+
+.miami80-header h2 {
+  margin: 0;
+  font-family: "Cinzel", serif;
+  font-size: clamp(2.7rem, 8vw, 6.6rem);
+  line-height: .92;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow:
+    0 0 2px #fff,
+    0 0 24px rgba(196,0,0,.76),
+    0 0 54px rgba(196,0,0,.38);
+}
+
+.miami80-header p {
+  max-width: 720px;
+  margin: 28px auto 0;
+  color: rgba(255,255,255,.78);
+  font-family: "Josefin Sans", sans-serif;
+  font-size: 1.08rem;
+  line-height: 1.8;
+}
+
+.miami80-actions {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin: 0 0 68px;
+}
+
+.miami80-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 14px 20px;
+  border: 1px solid rgba(212,175,55,.45);
+  background: linear-gradient(135deg, #b00000, #5f0000);
+  color: #fff;
+  cursor: pointer;
+  text-decoration: none;
+  font-family: "Cinzel", serif;
+  font-size: .78rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  transition: transform .35s ease, box-shadow .35s ease, border-color .35s ease, background .35s ease;
+}
+
+.miami80-btn:hover {
+  transform: translateY(-4px);
+  border-color: #d4af37;
+  background: linear-gradient(135deg, #e00000, #760000);
+  box-shadow: 0 16px 34px rgba(196,0,0,.38), inset 0 0 18px rgba(255,255,255,.12);
+}
+
+.miami80-btn-outline {
+  background: rgba(255,255,255,.03);
+}
+
+.miami80-panel {
+  margin-top: 64px;
+  transition: opacity .45s ease, transform .45s ease, max-height .55s ease, visibility .45s ease;
+}
+
+.miami80-panel.miami80-hidden {
+  max-height: 0;
+  margin-top: 0;
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(18px);
+}
+
+.miami80-section-heading {
+  margin-bottom: 30px;
+  text-align: center;
+}
+
+.miami80-section-heading h3 {
+  margin: 0;
+  font-family: "Cinzel", serif;
+  font-size: clamp(1.7rem, 4vw, 3rem);
+  text-transform: uppercase;
+}
+
+.miami80-magazine-grid,
+.miami80-hobby-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 22px;
+}
+
+.miami80-magazine-card,
+.miami80-hobby-card {
+  position: relative;
+  overflow: hidden;
+  min-height: 250px;
+  padding: 28px;
+  border: 1px solid rgba(212,175,55,.28);
+  background:
+    linear-gradient(145deg, rgba(255,255,255,.08), transparent 28%),
+    linear-gradient(160deg, #1b0202, #060606 58%, #141414);
+  box-shadow: 0 24px 44px rgba(0,0,0,.34);
+  transition: transform .42s ease, box-shadow .42s ease, border-color .42s ease;
+}
+
+.miami80-magazine-card::before,
+.miami80-hobby-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-120%) skewX(-18deg);
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.18), transparent);
+  transition: transform .8s ease;
+}
+
+.miami80-magazine-card::after {
+  content: "Miami 80";
+  position: absolute;
+  right: -34px;
+  bottom: 30px;
+  color: rgba(255,255,255,.06);
+  font-family: "Cinzel", serif;
+  font-size: 3.8rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  transform: rotate(-90deg);
+}
+
+.miami80-magazine-card:hover,
+.miami80-hobby-card:hover {
+  transform: translateY(-10px);
+  border-color: rgba(224,0,0,.86);
+  box-shadow: 0 26px 54px rgba(196,0,0,.28), 0 0 0 1px rgba(212,175,55,.22);
+}
+
+.miami80-magazine-card:hover::before,
+.miami80-hobby-card:hover::before {
+  transform: translateX(125%) skewX(-18deg);
+}
+
+.miami80-card-number {
+  display: block;
+  margin-bottom: 38px;
+  color: #d4af37;
+  font-family: "Cinzel", serif;
+  font-size: 2.4rem;
+  font-weight: 900;
+}
+
+.miami80-magazine-card h4,
+.miami80-hobby-card h4 {
+  position: relative;
+  margin: 0 0 12px;
+  color: #fff;
+  font-family: "Cinzel", serif;
+  font-size: 1.25rem;
+  text-transform: uppercase;
+}
+
+.miami80-magazine-card p {
+  position: relative;
+  margin: 0;
+  color: rgba(255,255,255,.76);
+  font-family: "Josefin Sans", sans-serif;
+  line-height: 1.65;
+}
+
+.miami80-hobby-card {
+  display: grid;
+  place-items: center;
+  min-height: 190px;
+  text-align: center;
+}
+
+.miami80-hobby-card span {
+  display: block;
+  margin-bottom: 18px;
+  font-size: 2.5rem;
+  filter: drop-shadow(0 0 16px rgba(196,0,0,.46));
+}
+
+.miami80-reveal {
+  opacity: 0;
+  transform: translateY(34px);
+  transition: opacity .8s ease, transform .8s ease;
+}
+
+.miami80-reveal.miami80-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@keyframes miami80Flash {
+  0%, 100% { opacity: .18; }
+  9% { opacity: .95; }
+  14% { opacity: .28; }
+  47% { opacity: .42; }
+  51% { opacity: .76; }
+  57% { opacity: .22; }
+}
+
+@keyframes miami80Vhs {
+  0% { transform: translateY(-160px); opacity: 0; }
+  14% { opacity: .7; }
+  50% { opacity: .18; }
+  100% { transform: translateY(360px); opacity: 0; }
+}
+
+@media (max-width: 720px) {
+  .miami80-transition {
+    min-height: 250px;
+  }
+
+  .miami80-inner {
+    width: min(100% - 28px, 1180px);
+    padding: 72px 0 86px;
+  }
+
+  .miami80-transition-title {
+    gap: 16px;
+    font-size: .78rem;
+    letter-spacing: 3px;
+  }
+
+  .miami80-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .miami80-btn {
+    width: 100%;
+  }
+
+  .miami80-magazine-card,
+  .miami80-hobby-card {
+    min-height: 210px;
+  }
+}
+}
